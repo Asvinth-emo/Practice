@@ -1,4 +1,4 @@
-name: Build and Test Pipeline
+name: CI CD Practice
 
 on:
   push:
@@ -6,21 +6,26 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-and-test:
+  test:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Download Repository
+      - name: Download Code
         uses: actions/checkout@v4
 
-      - name: Build
-        run: echo "Preparing the project..."
-
-      - name: Test
+      - name: Run Test
         run: |
           if grep -qx "PASS" test.txt; then
-            echo "Test Passed!"
+            echo "Test Passed"
           else
-            echo "Test Failed!"
+            echo "Test Failed"
             exit 1
           fi
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Simulate Deployment
+        run: echo "Application deployed successfully!"
