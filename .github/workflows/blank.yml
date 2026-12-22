@@ -1,4 +1,4 @@
-name: My First Pipeline
+name: Build and Test Pipeline
 
 on:
   push:
@@ -6,12 +6,21 @@ on:
   workflow_dispatch:
 
 jobs:
-  learn-devops:
+  build-and-test:
     runs-on: ubuntu-latest
 
     steps:
-      - name: First Step
-        run: echo "Hello Asvinth!"
+      - name: Download Repository
+        uses: actions/checkout@v4
 
-      - name: Second Step
-        run: echo "I am learning DevOps."
+      - name: Build
+        run: echo "Preparing the project..."
+
+      - name: Test
+        run: |
+          if grep -qx "PASS" test.txt; then
+            echo "Test Passed!"
+          else
+            echo "Test Failed!"
+            exit 1
+          fi
