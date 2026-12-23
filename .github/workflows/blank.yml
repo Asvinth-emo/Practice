@@ -1,31 +1,51 @@
-name: CI CD Practice
+name: Website CI CD
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 jobs:
   test:
     runs-on: ubuntu-latest
+    steps:
+      - name: Download Code
+        uses: actions/checkout@v4
+
+      - name: Check Test File
+        run: grep -qx "PASS" test.txt
+
+      - name: Check Website File
+        run: test -f index.html
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
       - name: Download Code
         uses: actions/checkout@v4
 
-      - name: Run Test
-        run: |
-          if grep -qx "PASS" test.txt; then
-            echo "Test Passed"
-          else
-            echo "Test Failed"
-            exit 1
-          fi
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
 
-  deploy:
-    needs: test
-    runs-on: ubuntu-latest
+      - name: Upload Website
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '.'
 
-    steps:
-      - name: Simulate Deployment
-        run: echo "Application deployed successfully!"
+      - name: Deploy Website
+        id: deployment
+        uses: actions/deploy-pages@v4
